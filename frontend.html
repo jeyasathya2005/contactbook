@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact Book</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { padding: 8px; margin: 5px; }
+    .contact { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>Contact Book</h1>
+
+  <h3>Add Contact</h3>
+  <input id="name" placeholder="Name">
+  <input id="phone" placeholder="Phone">
+  <button onclick="addContact()">Add</button>
+
+  <h3>Search Contacts</h3>
+  <input id="search" placeholder="Search name" oninput="searchContacts()">
+  <div id="results"></div>
+
+  <script>
+    const api = 'http://localhost:8080/contacts';
+
+    async function addContact() {
+      const name = document.getElementById('name').value;
+      const phone = document.getElementById('phone').value;
+      await fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone })
+      });
+      document.getElementById('name').value = '';
+      document.getElementById('phone').value = '';
+      searchContacts();
+    }
+
+    async function searchContacts() {
+      const query = document.getElementById('search').value;
+      const res = await fetch(`${api}?q=${query}`);
+      const contacts = await res.json();
+      document.getElementById('results').innerHTML =
+        contacts.map(c => `<div class="contact">${c.name} - ${c.phone}</div>`).join('');
+    }
+
+    searchContacts();
+  </script>
+</body>
+</html>
